@@ -21,11 +21,32 @@ jobs:
           docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image:$GITHUB_SHA" -t "$image:latest" .
       - name: Check homepage and API
         run: |
-          docker run -d --name check -p 127.0.0.1:18080:8080 -e ASPNETCORE_URLS=http://+:8080 "$IMAGE:$GITHUB_SHA"
+          docker run -d --name check \
+            -p 127.0.0.1:18080:8080 \
+            -e ASPNETCORE_URLS=http://+:8080 \
+            "$IMAGE:$GITHUB_SHA"
+
           trap 'docker logs check; docker rm -f check' EXIT
-          curl -fsS --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:18080/ -o /tmp/home.html
+
+          echo "Waiting for application to start..."
+
+          curl -fsS \
+            --retry 15 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            --max-time 10 \
+            http://127.0.0.1:18080/ \
+            -o /tmp/home.html
+
           grep -qi '<html' /tmp/home.html
-          curl -fsS http://127.0.0.1:18080/api/matches | jq -e 'type=="array" and length>0'
+
+          echo "Homepage works successfully"
+
+          curl -fsS \
+            http://127.0.0.1:18080/api/matches \
+            | jq -e 'type=="array" and length>0'
+
+          echo "API works successfully"
       - name: Publish to GitHub Packages
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
