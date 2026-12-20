@@ -1,0 +1,62 @@
+@page
+@using System.Linq
+@model Lab1.Pages.IndexModel
+@{
+    Layout = null;
+    var rounds = Model.Matches.GroupBy(m => m.Day).OrderByDescending(g => g.Key);
+}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchday • City League</title>
+<link rel="stylesheet" href="@Url.Content("~/matchday.css")">
+</head>
+<body>
+<header><strong>Matchday</strong><nav><a href="#results">Results</a><a href="#table">Standings</a></nav></header>
+<main>
+<div class="hero">
+<small>FOOTBALL / 2026 SEASON</small>
+<h1>City League</h1>
+<span>@Model.Table.Length clubs · @Model.Matches.Length matches · @Model.Matches.Sum(m => m.HomeGoals + m.AwayGoals) goals</span>
+</div>
+<div class="grid">
+<section id="results">
+<h2>Match results</h2>
+@foreach (var round in rounds)
+{
+    <article>
+    <h3>Matchday @round.Key <small>FULL TIME</small></h3>
+    @foreach (var m in round)
+    {
+        <div class="game">
+        <span>@m.Home.Name <b style="background:@m.Home.Color">@m.Home.Initials</b></span>
+        <strong>@m.HomeGoals – @m.AwayGoals</strong>
+        <span><b style="background:@m.Away.Color">@m.Away.Initials</b> @m.Away.Name</span>
+        </div>
+    }
+    </article>
+}
+</section>
+<section id="table">
+<h2>Standings</h2>
+<article>
+<table>
+<thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+<tbody>
+@for (int i = 0; i < Model.Table.Length; i++)
+{
+    var r = Model.Table[i];
+    <tr><td>@(i + 1)</td><th scope="row">@r.Team.Name</th><td>@r.Played</td>
+    <td>@r.Wins</td><td>@r.Draws</td><td>@r.Losses</td><td>@r.GoalDifference</td><td>@r.Points</td></tr>
+}
+</tbody>
+</table>
+</article>
+<p>Ranked by points, goal difference, then goals scored.</p>
+</section>
+</div>
+</main>
+</body>
+</html>
