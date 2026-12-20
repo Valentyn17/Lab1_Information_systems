@@ -1,3 +1,5 @@
+using Lab1.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -7,6 +9,11 @@ builder.Services.AddRazorPages();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddHttpClient("Fluentd", client =>
+{
+    client.BaseAddress = new Uri("http://127.0.0.1:9880/");
+    client.Timeout = TimeSpan.FromSeconds(2);
+});
 
 var app = builder.Build();
 
@@ -14,6 +21,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseMiddleware<RequestLoggingMiddleware>();
 }
 
 app.UseHttpsRedirection();
