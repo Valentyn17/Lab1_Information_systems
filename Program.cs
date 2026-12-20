@@ -1,4 +1,5 @@
 using Lab1.Middleware;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,8 +22,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseMetricServer();
     app.UseMiddleware<RequestLoggingMiddleware>();
 }
+app.UseRouting();
+
+app.UseHttpMetrics();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
